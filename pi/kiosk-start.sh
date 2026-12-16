@@ -15,6 +15,7 @@ while true; do
     --disable-session-crashed-bubble \
     --disable-features=Translate,TranslateUI \
     --lang=de \
+    --autoplay-policy=no-user-gesture-required \
     --password-store=basic \
     --check-for-update-interval=31536000 \
     --user-data-dir="$HOME/.config/kiosk-chromium" \
