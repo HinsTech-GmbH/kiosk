@@ -247,6 +247,7 @@ body.mode-idle.has-guest:not(.guestpage) #todayWelcome{opacity:1}
 <div class="corner"><span id="ctime"></span><span id="cdate"></span></div>
 
 <script src="welcome.js"></script>
+<script src="sound.js"></script>
 <script>
 /* Fallback: läuft die Seite ohne Skalierung auf 4K, wie Full HD darstellen */
 if(innerWidth>=2600&&devicePixelRatio<1.5){document.body.style.zoom=(innerWidth/1920).toFixed(3);}
@@ -509,6 +510,7 @@ function loop(){
   document.body.classList.toggle('mode-show',ph.show);
   document.body.classList.toggle('mode-idle',!ph.show);
 
+  if(ph.show&&wasShow!==true&&window.KioskSound)window.KioskSound.gong();   // Gong zum Show-Start
   if(ph.show){
     setIdleUI(null);
     /* Slide wählen */
@@ -621,6 +623,6 @@ setInterval(function(){
 })();
 
 </script>
-<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.5 · 16.12.2026</div>
+<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.6 · 16.12.2026</div>
 </body>
 </html>
