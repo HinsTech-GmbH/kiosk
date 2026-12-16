@@ -13,7 +13,8 @@ while true; do
     --noerrdialogs \
     --disable-infobars \
     --disable-session-crashed-bubble \
-    --disable-features=Translate \
+    --disable-features=Translate,TranslateUI \
+    --lang=de \
     --password-store=basic \
     --check-for-update-interval=31536000 \
     --user-data-dir="$HOME/.config/kiosk-chromium" \
