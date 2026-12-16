@@ -9,6 +9,6 @@
    ============================================================ */
 window.KIOSK_WELCOME = {
   gaeste: [
-    { datum: "2026-12-16", bis: "2026-12-17", name: "Thomas Hofer", firma: "PJ Motion", ort: "Schwaz", logo: "gaeste/pj-motion.png", fokus: "railway", partnerTeaser: true }
+    { datum: "2026-12-16", bis: "2026-12-17", name: "Thomas Hofer", firma: "PJ Motion", ort: "Schwaz", logo: "gaeste/pj-motion.png", fokus: "railway" }
   ]
 };
