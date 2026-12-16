@@ -19,6 +19,7 @@ while true; do
     --disable-infobars \
     --disable-session-crashed-bubble \
     --disable-features=Translate,TranslateUI \
+    --disable-translate \
     --lang=de \
     --force-device-scale-factor=$SCALE \
     --autoplay-policy=no-user-gesture-required \

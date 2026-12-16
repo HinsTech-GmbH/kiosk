@@ -532,7 +532,7 @@ function loop(){
       var dense=(t>=58);                       // Karten-Slides: Mark zurücknehmen
       tgt.mark=dense?0.22:0.5;tgt.pts=0;tgt.rings=dense?0.3:0.5;
       var side=(t<42?1:(t<58?-1:(t<82?1:(t<104?-1:1))));
-      mark.position.x+=((side*3.4)-mark.position.x)*dt*1.5;
+      mark.position.x+=((side*5.2)-mark.position.x)*dt*1.5;
       mark.position.y+=((0)-mark.position.y)*dt*1.5;
       mark.position.z+=((-1.5)-mark.position.z)*dt*1.5;
       mark.rotation.y+=dt*0.35;mark.scale.setScalar(1.0);
@@ -623,6 +623,6 @@ setInterval(function(){
 })();
 
 </script>
-<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.6 · 16.12.2026</div>
+<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.7 · 16.12.2026</div>
 </body>
 </html>
