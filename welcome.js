@@ -1,10 +1,11 @@
 /* ============================================================
-   HinsTech Kiosk – Gast für "Today we welcome"
-   aktiv: true  = Gast wird angezeigt
-   aktiv: false = normale Show ohne Gast
+   HinsTech Kiosk – Gäste für "Today we welcome"
+   Pro Gast eine Zeile. Angezeigt wird nur am angegebenen Datum
+   (oder von "datum" bis "bis"). Ohne passenden Eintrag läuft
+   die normale Show mit "Herzlich willkommen".
    ============================================================ */
 window.KIOSK_WELCOME = {
-  aktiv: true,
-  ueberschrift: "Today we welcome",
-  name: "Muster GmbH"
+  gaeste: [
+    { datum: "2026-12-17", name: "Thomas Hofer", firma: "PJM Motion", ort: "Schwaz" }
+  ]
 };

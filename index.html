@@ -89,7 +89,19 @@ body.bigclock .corner{opacity:0;transition:opacity .8s}
 body.bigclock .brandline{opacity:.55}
 /* Today we welcome: Banner oben (nur im Idle, in der Show übernimmt die Willkommens-Slide) */
 #todayWelcome{position:absolute;left:0;right:0;top:5vh;text-align:center;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
-body.mode-idle.has-guest #todayWelcome{opacity:1}
+body.mode-idle.has-guest:not(.guestpage) #todayWelcome{opacity:1}
+/* Today we welcome: eigene Seite (Idle-Modus 'guest') */
+#idleGuest{padding:0 7vw}
+#idleGuest .eye{margin-bottom:3vh}
+#idleGuest .g{margin:1.4vh 0}
+#idleGuest .g-name{font-family:'Red Hat Display',sans-serif;font-weight:900;letter-spacing:-.03em;line-height:.98;font-size:clamp(56px,8vw,150px);text-shadow:0 0 40px rgba(2,8,9,.85)}
+#idleGuest.multi .g-name{font-size:clamp(40px,5.2vw,96px)}
+#idleGuest .g-firm{margin-top:1.6vh;font-family:'Red Hat Display',sans-serif;font-weight:700;font-size:clamp(22px,2.8vw,50px);color:var(--cyan)}
+#idleGuest .g-firm span{color:var(--muted);font-weight:400}
+#idleGuest .g-sub{margin-top:4.5vh;font-size:clamp(16px,1.8vw,28px);font-weight:300;color:rgba(255,255,252,.8)}
+#idleGuest .g-line{width:clamp(60px,6vw,110px);height:2px;background:var(--cyan);margin:3.2vh auto 0;opacity:.8}
+.slide .tw-firm{margin-top:2vh;font-family:'Red Hat Display',sans-serif;font-weight:700;font-size:clamp(20px,2.4vw,42px);color:var(--cyan)}
+.slide .tw-firm span{color:var(--muted);font-weight:400}
 #todayWelcome .tw-eye{font-family:'Red Hat Display',sans-serif;font-weight:700;letter-spacing:.42em;font-size:clamp(11px,1.1vw,17px);text-transform:uppercase;color:var(--cyan)}
 #todayWelcome .tw-name{margin-top:1.2vh;font-family:'Red Hat Display',sans-serif;font-weight:900;letter-spacing:-.02em;font-size:clamp(26px,3.4vw,60px);line-height:1.05;text-shadow:0 0 30px rgba(2,8,9,.9)}
 </style>
@@ -177,6 +189,12 @@ body.mode-idle.has-guest #todayWelcome{opacity:1}
   <div class="idle-el" id="idleClaim">
     <div class="cl">Technologie treibt uns <span class="o">an</span></div>
   </div>
+  <div class="idle-el" id="idleGuest">
+    <div class="eye">Today we welcome</div>
+    <div class="g-list"></div>
+    <div class="g-line"></div>
+    <div class="g-sub">Schön, dass Sie da sind.</div>
+  </div>
   <div class="idle-el" id="logoFlat" aria-hidden="true">
     <svg viewBox="0 0 1968.18 1499.95" xmlns="http://www.w3.org/2000/svg">
       <path fill="#218380" d="M1060.28,0V1178.55s380.02,0,380.02,0v-430.95h527.88s0-316.68,0-316.68h-527.88V0s-380.02,0-380.02,0Z"/>
@@ -190,15 +208,54 @@ body.mode-idle.has-guest #todayWelcome{opacity:1}
 
 <script src="welcome.js"></script>
 <script>
-/* Gast aus welcome.js übernehmen */
+/* ---------- Gast aus welcome.js (nach Datum) ---------- */
+window.KIOSK_GUEST={active:false,list:[]};
 (function(){
-  var w=window.KIOSK_WELCOME;
-  if(!w||!w.aktiv||!w.name)return;
-  document.body.classList.add('has-guest');
-  document.querySelector('#todayWelcome .tw-name').textContent=w.name;
   var sl=document.getElementById('sWelcome');
-  sl.querySelector('.eye').textContent=w.ueberschrift||'Today we welcome';
-  var h=sl.querySelector('h1');h.textContent=w.name;h.insertAdjacentHTML('beforeend','<span class="o">.</span>');
+  var orig={eye:sl.querySelector('.eye').innerHTML,h1:sl.querySelector('h1').innerHTML,sub:sl.querySelector('.sub').innerHTML};
+  var lastKey=null;
+  function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
+  function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function firmLine(g){
+    if(!g.firma&&!g.ort)return '';
+    return esc(g.firma||'')+(g.ort?(g.firma?' <span>· '+esc(g.ort)+'</span>':'<span>'+esc(g.ort)+'</span>'):'');
+  }
+  function apply(){
+    var w=window.KIOSK_WELCOME||{},t=today();
+    var list=(w.gaeste||[]).filter(function(g){
+      if(!g||!g.name)return false;
+      var von=g.datum||g.von,bis=g.bis||von;
+      return von&&t>=von&&t<=bis;
+    });
+    var key=t+'|'+JSON.stringify(list);
+    if(key===lastKey)return;lastKey=key;
+    window.KIOSK_GUEST={active:list.length>0,list:list};
+    document.body.classList.toggle('has-guest',list.length>0);
+    var page=document.getElementById('idleGuest');
+    if(!list.length){
+      sl.querySelector('.eye').innerHTML=orig.eye;sl.querySelector('h1').innerHTML=orig.h1;sl.querySelector('.sub').innerHTML=orig.sub;
+      var f=sl.querySelector('.tw-firm');if(f)f.remove();
+      return;
+    }
+    /* Banner (oben, in den anderen Idle-Modi) */
+    document.querySelector('#todayWelcome .tw-name').textContent=list.map(function(g){return g.name;}).join(' · ');
+    /* Eigene Seite */
+    page.classList.toggle('multi',list.length>1);
+    page.querySelector('.g-list').innerHTML=list.map(function(g){
+      var fl=firmLine(g);
+      return '<div class="g"><div class="g-name">'+esc(g.name)+'</div>'+(fl?'<div class="g-firm">'+fl+'</div>':'')+'</div>';
+    }).join('');
+    /* Willkommens-Slide in der Show */
+    var g0=list[0];
+    sl.querySelector('.eye').textContent='Today we welcome';
+    sl.querySelector('h1').innerHTML=list.map(function(g){return esc(g.name);}).join('<br>')+'<span class="o">.</span>';
+    var f=sl.querySelector('.tw-firm');
+    if(!f){f=document.createElement('div');f.className='tw-firm';sl.querySelector('h1').after(f);}
+    f.innerHTML=firmLine(g0);
+    sl.querySelector('.sub').textContent='Schön, dass Sie da sind.';
+  }
+  apply();
+  setInterval(apply,60000);
 })();
 </script>
 <script>
@@ -385,13 +442,15 @@ function setSlide(id){
 /* ---------- Idle-Modi (6 × 130 s = 780 s) ---------- */
 var MODES=['orbit','pulse','scatter','time','wire','mosaic'];
 var MODE_LEN=130;
-var idleUI={time:$('idleTime'),claim:$('idleClaim'),mosaic:$('mosaic'),logoFlat:$('logoFlat')};
+var MODES_GUEST=['guest','orbit','guest','time','guest','mosaic']; // mit Gast: jede 2. Phase die Willkommensseite
+var idleUI={time:$('idleTime'),claim:$('idleClaim'),mosaic:$('mosaic'),logoFlat:$('logoFlat'),guest:$('idleGuest')};
 var activeIdleUI=null;
 function setIdleUI(which){
   if(activeIdleUI===which)return;
   var showSet=(which==='mosaic')?['mosaic','logoFlat']:[which];
-  ['time','claim','mosaic','logoFlat'].forEach(function(k){idleUI[k].classList.toggle('on',showSet.indexOf(k)>=0);});
+  ['time','claim','mosaic','logoFlat','guest'].forEach(function(k){idleUI[k].classList.toggle('on',showSet.indexOf(k)>=0);});
   document.body.classList.toggle('bigclock',which==='time');
+  document.body.classList.toggle('guestpage',which==='guest');
   activeIdleUI=which;
 }
 
@@ -445,9 +504,17 @@ function loop(){
     wasShow=true;shownOnce={};
   }else{
     setSlide(null);
-    var mi=Math.floor(t/MODE_LEN)%MODES.length,mode=MODES[mi],tm=t-mi*MODE_LEN;
+    var ML=(window.KIOSK_GUEST&&window.KIOSK_GUEST.active)?MODES_GUEST:MODES;
+    var mi=Math.floor(t/MODE_LEN)%ML.length,mode=ML[mi],tm=t-mi*MODE_LEN;
     var fadeIn=ease(tm/2);
-    if(mode==='orbit'){
+    if(mode==='guest'){                       // Today we welcome: eigene Seite
+      setIdleUI('guest');
+      tgt.mark=0;tgt.pts=0.28*fadeIn;tgt.rings=0.45*fadeIn;
+      setAssembly(1);
+      pts.position.set(0,0,-2.2);pts.scale.setScalar(1.25);
+      pts.rotation.y=0.25*Math.sin(T*0.08);
+      rings.forEach(function(r,j){r.rotation.x=T*0.06*(1+j*0.3)+0.5;r.rotation.y=T*0.04;r.position.z=-1.5-j*0.6;});
+    }else if(mode==='orbit'){
       setIdleUI(null);
       tgt.mark=fadeIn;tgt.pts=0;tgt.rings=fadeIn;
       mark.position.set(0,0,-0.3);mark.scale.setScalar(1.5);
@@ -507,6 +574,6 @@ setInterval(function(){
 })();
 
 </script>
-<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.2 · 16.12.2026</div>
+<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.3 · 16.12.2026</div>
 </body>
 </html>
