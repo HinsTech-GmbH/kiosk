@@ -109,6 +109,9 @@ body.mode-idle.has-guest:not(.guestpage) #todayWelcome{opacity:1}
 #idleGuest{padding:0 7vw}
 #idleGuest .eye{margin-bottom:3vh}
 #idleGuest .g{margin:1.4vh 0}
+.g-logo{display:block;margin:0 auto 3vh;height:15vh;width:auto;max-width:40vw;object-fit:contain}
+#idleGuest.multi .g-logo{height:9vh;margin-bottom:1.6vh}
+.slide .tw-logo{display:block;margin:0 auto 2.6vh;height:12vh;width:auto;max-width:36vw;object-fit:contain}
 #idleGuest .g-name{font-family:'Red Hat Display',sans-serif;font-weight:900;letter-spacing:-.03em;line-height:.98;font-size:clamp(56px,8vw,150px);text-shadow:0 0 40px rgba(2,8,9,.85)}
 #idleGuest.multi .g-name{font-size:clamp(40px,5.2vw,96px)}
 #idleGuest .g-firm{margin-top:1.6vh;font-family:'Red Hat Display',sans-serif;font-weight:700;font-size:clamp(22px,2.8vw,50px);color:var(--cyan)}
@@ -263,6 +266,7 @@ window.KIOSK_GUEST={active:false,list:[]};
   function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML;}
   function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
   function firmLine(g){
+    if(g.logo)return g.ort?'<span>'+esc(g.ort)+'</span>':'';
     if(!g.firma&&!g.ort)return '';
     return esc(g.firma||'')+(g.ort?(g.firma?' <span>· '+esc(g.ort)+'</span>':'<span>'+esc(g.ort)+'</span>'):'');
   }
@@ -281,6 +285,7 @@ window.KIOSK_GUEST={active:false,list:[]};
     if(!list.length){
       sl.querySelector('.eye').innerHTML=orig.eye;sl.querySelector('h1').innerHTML=orig.h1;sl.querySelector('.sub').innerHTML=orig.sub;
       var f=sl.querySelector('.tw-firm');if(f)f.remove();
+      var lg0=sl.querySelector('.tw-logo');if(lg0)lg0.remove();
       return;
     }
     /* Banner (oben, in den anderen Idle-Modi) */
@@ -289,11 +294,13 @@ window.KIOSK_GUEST={active:false,list:[]};
     page.classList.toggle('multi',list.length>1);
     page.querySelector('.g-list').innerHTML=list.map(function(g){
       var fl=firmLine(g);
-      return '<div class="g"><div class="g-name">'+esc(g.name)+'</div>'+(fl?'<div class="g-firm">'+fl+'</div>':'')+'</div>';
+      return '<div class="g">'+(g.logo?'<img class="g-logo" src="'+esc(g.logo)+'" alt="">':'')+'<div class="g-name">'+esc(g.name)+'</div>'+(fl?'<div class="g-firm">'+fl+'</div>':'')+'</div>';
     }).join('');
     /* Willkommens-Slide in der Show */
     var g0=list[0];
     sl.querySelector('.eye').textContent='Today we welcome';
+    var lg=sl.querySelector('.tw-logo');if(lg)lg.remove();
+    if(g0.logo){lg=document.createElement('img');lg.className='tw-logo';lg.alt='';lg.src=g0.logo;sl.insertBefore(lg,sl.querySelector('h1'));}
     sl.querySelector('h1').innerHTML=list.map(function(g){return esc(g.name);}).join('<br>')+'<span class="o">.</span>';
     var f=sl.querySelector('.tw-firm');
     if(!f){f=document.createElement('div');f.className='tw-firm';sl.querySelector('h1').after(f);}
@@ -454,15 +461,30 @@ setInterval(updateClocks,1000);updateClocks();
 /* ---------- Phasen-Logik (wanduhr-synchron) ---------- */
 var SHOW_LEN=180, CYCLE=900; // Sekunden
 var bootT0=performance.now(), bootShow=true;
+/* Mit Gast: zwischen jeder Seite kurz "Today we welcome" */
+var GUEST_GAP=7;
+function guestOn(){return !!(window.KIOSK_GUEST&&window.KIOSK_GUEST.active);}
+function showLen(){return SHOW_LEN+(guestOn()?GUEST_GAP*(SLIDES.length-2):0);}
+function mapShow(r){
+  if(!guestOn())return{t:r,wel:false};
+  for(var i=0;i<SLIDES.length;i++){
+    var s=SLIDES[i],L=(i<SLIDES.length-1?SLIDES[i+1].a:SHOW_LEN)-s.a;
+    if(r<L)return{t:s.a+r,wel:false};
+    r-=L;
+    if(i>=1&&i<=SLIDES.length-2){if(r<GUEST_GAP)return{t:SLIDES[i+1].a-0.01,wel:true};r-=GUEST_GAP;}
+  }
+  return{t:SHOW_LEN,wel:false};
+}
 function phaseNow(){
+  var SL=showLen();
   if(bootShow){
     var bt=(performance.now()-bootT0)/1000;
-    if(bt<SHOW_LEN)return{show:true,t:bt};
+    if(bt<SL)return{show:true,t:bt};
     bootShow=false;
   }
   var d=new Date();
   var sec=(d.getMinutes()%15)*60+d.getSeconds()+d.getMilliseconds()/1000;
-  return sec<SHOW_LEN?{show:true,t:sec}:{show:false,t:sec-SHOW_LEN};
+  return sec<SL?{show:true,t:sec}:{show:false,t:sec-SL};
 }
 
 /* ---------- Show-Timeline (120 s) ---------- */
@@ -514,12 +536,19 @@ function loop(){
   if(ph.show&&wasShow!==true&&window.KioskSound)window.KioskSound.gong();   // Gong zum Show-Start
   if(ph.show){
     setIdleUI(null);
+    var mp=mapShow(t),wel=mp.wel;t=mp.t;
     /* Slide wählen */
     var cur=null;
-    for(var i=0;i<SLIDES.length;i++)if(t>=SLIDES[i].a&&t<SLIDES[i].b){cur=SLIDES[i].id;break;}
+    if(wel)cur='sWelcome';
+    else for(var i=0;i<SLIDES.length;i++)if(t>=SLIDES[i].a&&t<SLIDES[i].b){cur=SLIDES[i].id;break;}
     setSlide(cur);
     /* 3D-Regie */
-    if(t<12){                                  // Assembly hinter Willkommen
+    if(wel){                                   // Zwischenseite Today we welcome
+      tgt.mark=0;tgt.pts=0.55;tgt.rings=0.35;
+      setAssembly(1);
+      pts.rotation.y=0.15*Math.sin(T*0.3);
+      pts.position.set(0,0,-1.8);pts.scale.setScalar(1.1);
+    }else if(t<12){                            // Assembly hinter Willkommen
       tgt.mark=0;tgt.pts=1;tgt.rings=0;
       setAssembly(ease(t/8));
       pts.rotation.y=0.15*Math.sin(T*0.3);
@@ -624,6 +653,6 @@ setInterval(function(){
 })();
 
 </script>
-<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.8 · 16.12.2026</div>
+<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.9 · 16.12.2026</div>
 </body>
 </html>
