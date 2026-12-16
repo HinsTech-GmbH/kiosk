@@ -1,0 +1,2 @@
+# kiosk
+private
