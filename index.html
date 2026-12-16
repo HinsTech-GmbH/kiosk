@@ -43,10 +43,10 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradi
 .slide h1{font-size:clamp(44px,7.2vw,120px)}
 .slide h1 .o{color:var(--cyan)}
 .slide h2{font-size:clamp(34px,5.4vw,86px);max-width:20ch}
-.sub{font-size:clamp(16px,1.7vw,26px);font-weight:300;color:rgba(255,255,252,.8);max-width:44ch;margin-top:2.4vh;line-height:1.5}
+.sub{font-size:clamp(18px,1.9vw,32px);font-weight:300;color:rgba(255,255,252,.8);max-width:44ch;margin-top:2.4vh;line-height:1.5}
 .roman{font-family:'Red Hat Display',sans-serif;font-weight:900;font-size:clamp(15px,1.5vw,22px);letter-spacing:.14em;color:var(--cyan)}
 .bullets{display:flex;flex-wrap:wrap;gap:1vw 1.4vw;justify-content:center;margin-top:3.6vh;max-width:70vw}
-.bullets span{padding:1.1vh 1.6vw;border:1px solid rgba(33,131,128,.45);border-radius:999px;font-family:'Red Hat Display',sans-serif;font-weight:700;font-size:clamp(13px,1.4vw,21px);background:rgba(4,16,16,.55)}
+.bullets span{padding:1.3vh 1.7vw;border:1px solid rgba(33,131,128,.45);border-radius:999px;font-family:'Red Hat Display',sans-serif;font-weight:700;font-size:clamp(15px,1.65vw,28px);background:rgba(4,16,16,.55)}
 .bullets span b{color:var(--cyan);font-weight:900}
 .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;margin-top:4vh;max-width:78vw}
 .cards3 .c{border:1px solid rgba(33,131,128,.4);border-left:2px solid var(--cyan);border-radius:10px;background:rgba(5,16,17,.72);padding:2.6vh 1.6vw;text-align:left}
@@ -61,15 +61,15 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradi
 .pcard .pl img.sm{max-height:4.2vh}
 .pcard .pl img.icon{height:8vh;max-width:none}
 .pcard .pl .pn{font-family:'Red Hat Display',sans-serif;font-weight:900;font-size:clamp(20px,2.1vw,38px);letter-spacing:-.01em}
-.pcard .pd{font-size:clamp(11px,1vw,16px);color:var(--muted);line-height:1.45;text-align:center}
+.pcard .pd{font-size:clamp(13px,1.25vw,21px);color:var(--muted);line-height:1.45;text-align:center}
 /* MVO */
 .mvo-date{font-family:'Red Hat Display',sans-serif;font-weight:900;font-size:clamp(20px,2.4vw,40px);color:var(--cyan);margin-top:2.2vh}
-.cards3 .c h3{font-size:clamp(16px,1.7vw,26px);margin-bottom:1vh}
-.cards3 .c p{font-size:clamp(12px,1.15vw,17px);color:var(--muted);line-height:1.5}
+.cards3 .c h3{font-size:clamp(18px,1.95vw,34px);margin-bottom:1vh}
+.cards3 .c p{font-size:clamp(14px,1.4vw,24px);color:var(--muted);line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vw;margin-top:4.5vh;width:min(84vw,1500px)}
 .stat{padding:3vh 1vw;border:1px solid rgba(33,131,128,.3);border-radius:14px;background:linear-gradient(160deg,rgba(20,82,80,.2),rgba(4,16,16,.5))}
 .stat .num{font-family:'Red Hat Display',sans-serif;font-weight:900;font-size:clamp(38px,4.6vw,84px);color:var(--cyan);line-height:1}
-.stat .lbl{margin-top:1.4vh;font-size:clamp(12px,1.15vw,18px);color:var(--muted);line-height:1.45}
+.stat .lbl{margin-top:1.4vh;font-size:clamp(14px,1.4vw,24px);color:var(--muted);line-height:1.45}
 .plist{display:flex;flex-wrap:wrap;gap:1.2vw 2.6vw;justify-content:center;margin-top:4vh;max-width:80vw}
 .plist span{font-family:'Red Hat Display',sans-serif;font-weight:900;font-size:clamp(22px,2.8vw,48px);color:var(--powder);opacity:.92}
 .plist i{color:rgba(79,230,218,.5);font-style:normal;font-size:clamp(18px,2vw,34px)}
@@ -187,11 +187,10 @@ body.mode-idle.has-guest:not(.guestpage) #todayWelcome{opacity:1}
   <section class="slide" id="sSupport">
     <div class="eye">Darüber hinaus</div>
     <h2>Alles greift ineinander.</h2>
-    <div class="cards3 cards4">
+    <div class="cards3">
       <div class="c"><h3>Humanoide Robotik<span class="tag">NEU</span></h3><p>Mit MCI und TRAFALGAR bauen wir die Tiroler Anlaufstelle für humanoide Robotik auf.</p></div>
       <div class="c"><h3>AI Workshops &amp; CAIO</h3><p>KI-Strategie für KMU — von Workshops bis zur Robotik-Integration.</p></div>
       <div class="c"><h3>Inbetriebnahme</h3><p>Vor Ort dabei, bis die Anlage läuft und sauber abgenommen ist.</p></div>
-      <div class="c"><h3>Kalibrierung &amp; Messtechnik</h3><p>Elektrisch, Druck, Temperatur — Kalibrierlabor nach ISO/IEC 17025 im Aufbau.</p></div>
     </div>
   </section>
   <section class="slide" id="sStats">
@@ -249,6 +248,10 @@ body.mode-idle.has-guest:not(.guestpage) #todayWelcome{opacity:1}
 
 <script src="welcome.js"></script>
 <script>
+/* Fallback: läuft die Seite ohne Skalierung auf 4K, wie Full HD darstellen */
+if(innerWidth>=2600&&devicePixelRatio<1.5){document.body.style.zoom=(innerWidth/1920).toFixed(3);}
+</script>
+<script>
 /* ---------- Gast aus welcome.js (nach Datum) ---------- */
 window.KIOSK_GUEST={active:false,list:[]};
 (function(){
@@ -303,7 +306,7 @@ window.KIOSK_GUEST={active:false,list:[]};
 /* ============================================================
    HinsTech Welcome-Show — Raspberry Pi 5 Kiosk
    Zyklus: alle 15 Min (wanduhr-synchron :00/:15/:30/:45)
-     · 0:00–2:28    → Show (Homepage-Journey)
+     · 0:00–3:00    → Show (Homepage-Journey)
      · danach       → Logo-Idle in 6 wechselnden Modi (mit Gast: jede 2. Phase Willkommensseite)
    Beim Einschalten läuft die Show einmal sofort.
    ============================================================ */
@@ -447,7 +450,7 @@ function updateClocks(){
 setInterval(updateClocks,1000);updateClocks();
 
 /* ---------- Phasen-Logik (wanduhr-synchron) ---------- */
-var SHOW_LEN=148, CYCLE=900; // Sekunden
+var SHOW_LEN=180, CYCLE=900; // Sekunden
 var bootT0=performance.now(), bootShow=true;
 function phaseNow(){
   if(bootShow){
@@ -462,16 +465,16 @@ function phaseNow(){
 
 /* ---------- Show-Timeline (120 s) ---------- */
 var SLIDES=[
-  {id:'sWelcome', a:0.0,  b:11},
-  {id:'sClaim',   a:11,   b:23},
-  {id:'sGxp',     a:23,   b:39},
-  {id:'sSpm',     a:39,   b:55},
-  {id:'sWhy',     a:55,   b:71},
-  {id:'sMvo',     a:71,   b:87},
-  {id:'sSupport', a:87,   b:102},
-  {id:'sStats',   a:102,  b:116},
-  {id:'sPartner', a:116,  b:132},
-  {id:'sContact', a:132,  b:147.5}
+  {id:'sWelcome', a:0,    b:12},
+  {id:'sClaim',   a:12,   b:26},
+  {id:'sGxp',     a:26,   b:42},
+  {id:'sSpm',     a:42,   b:58},
+  {id:'sWhy',     a:58,   b:82},
+  {id:'sMvo',     a:82,   b:104},
+  {id:'sSupport', a:104,  b:126},
+  {id:'sStats',   a:126,  b:142},
+  {id:'sPartner', a:142,  b:162},
+  {id:'sContact', a:162,  b:179.5}
 ];
 var slideEls={};SLIDES.forEach(function(s){slideEls[s.id]=$(s.id);});
 var activeSlide=null;
@@ -482,9 +485,9 @@ function setSlide(id){
   if(id)slideEls[id].classList.add('on');
 }
 
-/* ---------- Idle-Modi (6 × 130 s = 780 s) ---------- */
+/* ---------- Idle-Modi (6 × 120 s = 720 s) ---------- */
 var MODES=['orbit','pulse','scatter','time','wire','mosaic'];
-var MODE_LEN=130;
+var MODE_LEN=120;
 var MODES_GUEST=['guest','orbit','guest','time','guest','mosaic']; // mit Gast: jede 2. Phase die Willkommensseite
 var idleUI={time:$('idleTime'),claim:$('idleClaim'),mosaic:$('mosaic'),logoFlat:$('logoFlat'),guest:$('idleGuest')};
 var activeIdleUI=null;
@@ -513,25 +516,25 @@ function loop(){
     for(var i=0;i<SLIDES.length;i++)if(t>=SLIDES[i].a&&t<SLIDES[i].b){cur=SLIDES[i].id;break;}
     setSlide(cur);
     /* 3D-Regie */
-    if(t<11){                                  // Assembly hinter Willkommen
+    if(t<12){                                  // Assembly hinter Willkommen
       tgt.mark=0;tgt.pts=1;tgt.rings=0;
       setAssembly(ease(t/8));
       pts.rotation.y=0.15*Math.sin(T*0.3);
       pts.position.set(0,0,-1.5);pts.scale.setScalar(1);
-    }else if(t<23){                            // Claim: 3D-Mark taucht auf, Partikel weichen
+    }else if(t<26){                            // Claim: 3D-Mark taucht auf, Partikel weichen
       tgt.mark=1;tgt.pts=0;tgt.rings=1;
-      var u=(t-11)/12;
+      var u=(t-12)/14;
       mark.rotation.y=u*Math.PI*1.6;mark.rotation.x=0.15*Math.sin(u*Math.PI);
       mark.position.set(0,0,-0.5+u*1.2);mark.scale.setScalar(1.35);
-    }else if(t<102){                           // Inhalts-Slides: Mark dezent seitlich
-      var dense=(t>=55);                       // Karten-Slides: Mark zurücknehmen
+    }else if(t<126){                           // Inhalts-Slides: Mark dezent seitlich
+      var dense=(t>=58);                       // Karten-Slides: Mark zurücknehmen
       tgt.mark=dense?0.22:0.5;tgt.pts=0;tgt.rings=dense?0.3:0.5;
-      var side=(t<39?1:(t<55?-1:(t<71?1:(t<87?-1:1))));
+      var side=(t<42?1:(t<58?-1:(t<82?1:(t<104?-1:1))));
       mark.position.x+=((side*3.4)-mark.position.x)*dt*1.5;
       mark.position.y+=((0)-mark.position.y)*dt*1.5;
       mark.position.z+=((-1.5)-mark.position.z)*dt*1.5;
       mark.rotation.y+=dt*0.35;mark.scale.setScalar(1.0);
-    }else if(t<132){                           // Stats/Partner: Partikel-Logo klein oben
+    }else if(t<162){                           // Stats/Partner: Partikel-Logo klein oben
       tgt.mark=0;tgt.pts=0.55;tgt.rings=0;
       setAssembly(1);
       pts.position.set(0,2.95,-2);pts.scale.setScalar(0.34);
@@ -618,6 +621,6 @@ setInterval(function(){
 })();
 
 </script>
-<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.4 · 16.12.2026</div>
+<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.5 · 16.12.2026</div>
 </body>
 </html>

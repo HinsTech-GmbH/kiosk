@@ -7,6 +7,11 @@ CHROME=$(command -v chromium || command -v chromium-browser)
 URL="file://$HOME/kiosk/index.html"
 
 sleep 5
+
+# 4K-Bildschirm: Seite mit Faktor 2 skalieren, damit sie wie auf Full HD aussieht
+SCALE=1
+W=$(wlr-randr 2>/dev/null | grep -m1 current | grep -oE "^[[:space:]]*[0-9]+" | tr -d " ")
+if [ -n "$W" ] && [ "$W" -ge 3000 ]; then SCALE=2; fi
 while true; do
   "$CHROME" \
     --kiosk \
@@ -15,6 +20,7 @@ while true; do
     --disable-session-crashed-bubble \
     --disable-features=Translate,TranslateUI \
     --lang=de \
+    --force-device-scale-factor=$SCALE \
     --autoplay-policy=no-user-gesture-required \
     --password-store=basic \
     --check-for-update-interval=31536000 \
