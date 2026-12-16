@@ -12,6 +12,19 @@ sleep 5
 SCALE=1
 W=$(wlr-randr 2>/dev/null | grep -m1 current | grep -oE "^[[:space:]]*[0-9]+" | tr -d " ")
 if [ -n "$W" ] && [ "$W" -ge 3000 ]; then SCALE=2; fi
+# Übersetzungs-Angebot in Chromium dauerhaft abschalten (Profil-Einstellung)
+PROFILE="$HOME/.config/kiosk-chromium/Default"
+mkdir -p "$PROFILE"
+python3 - "$PROFILE/Preferences" <<'PY' 2>/dev/null
+import json,sys,os
+p=sys.argv[1]
+try: d=json.load(open(p))
+except Exception: d={}
+d.setdefault("translate",{})["enabled"]=False
+d["translate_blocked_languages"]=["de","en"]
+json.dump(d,open(p,"w"))
+PY
+
 while true; do
   "$CHROME" \
     --kiosk \
