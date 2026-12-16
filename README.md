@@ -11,6 +11,7 @@ Die aktuelle Version steht klein rechts oben am Screen (z. B. `v1.0 · 16.12.202
 
 ## Dateien
 - `index.html` — die Show (eine Datei, Three.js und Schriften eingebettet)
+- `welcome.js` — Gast für „Today we welcome“ (`aktiv: true/false`, `name`)
 - `pi/setup.sh` — einmalige Einrichtung am Pi
 - `pi/kiosk-start.sh` — startet Chromium im Kiosk-Modus (Autostart über labwc)
 - `pi/kiosk-update.sh` — holt Updates von GitHub

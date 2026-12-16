@@ -87,6 +87,11 @@ body::before{content:"";position:fixed;inset:0;z-index:0;background:radial-gradi
 .brandline svg{height:clamp(22px,2.4vh,36px);width:auto;display:block}
 body.bigclock .corner{opacity:0;transition:opacity .8s}
 body.bigclock .brandline{opacity:.55}
+/* Today we welcome: Banner oben (nur im Idle, in der Show übernimmt die Willkommens-Slide) */
+#todayWelcome{position:absolute;left:0;right:0;top:5vh;text-align:center;opacity:0;transition:opacity 1.4s ease;pointer-events:none}
+body.mode-idle.has-guest #todayWelcome{opacity:1}
+#todayWelcome .tw-eye{font-family:'Red Hat Display',sans-serif;font-weight:700;letter-spacing:.42em;font-size:clamp(11px,1.1vw,17px);text-transform:uppercase;color:var(--cyan)}
+#todayWelcome .tw-name{margin-top:1.2vh;font-family:'Red Hat Display',sans-serif;font-weight:900;letter-spacing:-.02em;font-size:clamp(26px,3.4vw,60px);line-height:1.05;text-shadow:0 0 30px rgba(2,8,9,.9)}
 </style>
 </head>
 <body>
@@ -95,6 +100,7 @@ body.bigclock .brandline{opacity:.55}
 <div id="mosaic" class="idle-el" aria-hidden="true"></div>
 
 <div id="drift">
+  <div id="todayWelcome"><div class="tw-eye">Today we welcome</div><div class="tw-name"></div></div>
   <!-- ===== Show-Slides (2 Minuten) ===== -->
   <section class="slide" id="sWelcome">
     <div class="eye">Engineering &amp; GxP Solutions · Schwaz, Tirol</div>
@@ -182,6 +188,19 @@ body.bigclock .brandline{opacity:.55}
 <div class="brandline"><svg viewBox="0 0 5348.29 714.05" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HinsTech"><path fill="#218380" d="M5217.53,152.72v149.82h-181.66v108.97h181.66v149.83h130.75V152.72h-130.75Zm-250.62,0h-130.75v408.62h130.75V152.72Z"/><path fill="#218380" d="M1553.17,152.72v149.82h-181.64v108.97h181.64v149.83h130.76V152.72h-130.76Zm-250.61,0h-130.76v408.62h130.76V152.72Z"/><path fill="#218380" d="M1792.88,152.72v408.62h130.75V152.72h-130.75Z"/><path fill="#218380" d="M2400.89,152.72v203.21l-328.65-203.21h-39.65v408.62h130.76v-203.22l328.65,203.22h39.65V152.72h-130.76Z"/><path fill="#218380" d="M2830.74,297.64c-45.76-2.73-71.36-6.54-71.36-21.79,0-21.24,50.66-27.78,104.61-27.78,70.82,0,137.84,14.16,183.05,32.69l43.05-99.71c-55.58-23.97-132.4-41.95-217.93-41.95-130.21,0-243.53,38.69-243.53,143.28,0,89.35,86.62,120.95,274.05,132.94,50.66,3.27,87.16,6,87.16,22.89,0,21.25-57.75,27.79-108.42,27.79-94.25,0-167.26-21.25-220.65-46.31l-47.4,99.71c55.57,26.16,136.75,55.57,261.5,55.57,143.29,0,245.72-46.86,245.72-142.74,0-102.96-126.39-125.31-289.84-134.57Z"/><path fill="#218380" d="M3158.72,152.72v108.96h189.6v299.66h135.11V261.68h189.6v-108.96h-514.31Z"/><path fill="#218380" d="M3951.88,307.99v98.06h184.43v-98.06h-184.43Zm247.98-46.32v-108.96h-447.84v408.62h447.3v-108.97h-316.54v-190.69h317.08Z"/><path fill="#218380" d="M4565.41,463.26c-90.43,0-166.71-39.77-166.71-106.24s76.28-106.24,166.71-106.24c52.86,0,105.16,13.62,143.29,33.24l55.03-95.9c-52.3-31.05-120.41-49.03-198.32-49.03-180.33,0-302.92,93.71-302.92,217.93s122.58,217.93,302.92,217.93c77.91,0,146.02-17.97,198.32-49.03l-55.03-95.89c-38.13,19.61-90.43,33.23-143.29,33.23Z"/><path fill="#218380" d="M481.99,16.09V551.85s172.75,0,172.75,0v-195.9h239.97s0-143.96,0-143.96h-239.97V16.09s-172.75,0-172.75,0Z"/><path fill="#218380" d="M239.97,164.23v193.85H0v143.96H239.97v195.9s172.75,0,172.75,0V164.23H239.97Z"/></svg></div>
 <div class="corner"><span id="ctime"></span><span id="cdate"></span></div>
 
+<script src="welcome.js"></script>
+<script>
+/* Gast aus welcome.js übernehmen */
+(function(){
+  var w=window.KIOSK_WELCOME;
+  if(!w||!w.aktiv||!w.name)return;
+  document.body.classList.add('has-guest');
+  document.querySelector('#todayWelcome .tw-name').textContent=w.name;
+  var sl=document.getElementById('sWelcome');
+  sl.querySelector('.eye').textContent=w.ueberschrift||'Today we welcome';
+  var h=sl.querySelector('h1');h.textContent=w.name;h.insertAdjacentHTML('beforeend','<span class="o">.</span>');
+})();
+</script>
 <script>
 /* ============================================================
    HinsTech Welcome-Show — Raspberry Pi 5 Kiosk
@@ -488,6 +507,6 @@ setInterval(function(){
 })();
 
 </script>
-<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.1 · 16.12.2026</div>
+<div id="ver" style="position:fixed;top:1.4vh;right:1.4vw;z-index:9;font-family:'Red Hat Text',sans-serif;font-weight:400;font-size:14px;letter-spacing:.08em;color:rgba(255,255,252,.5);pointer-events:none">v1.2 · 16.12.2026</div>
 </body>
 </html>
